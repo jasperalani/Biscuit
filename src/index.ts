@@ -2,16 +2,33 @@
 
 })();
 
-function createCookie(name: string, value: string, expiry?: Date, path?: string) {
+function createCookie(name: string, value: string, expiry?: Date | string, path?: string) {
+
+    if (typeof expiry === "string") {
+        expiry = new Date(expiry);
+
+        if (isNaN(expiry.getTime())) {
+            throw new Error("Invalid expiry date");
+        }
+    }
 
     let cookieString = `${name}=${value}`;
     if (expiry) {
-        cookieString += `; expires=${expiry.toString()}`;
+        cookieString += `; expires=${expiry.toUTCString()}`;
     }
     if (path) {
         cookieString += `; path=${path}`;
     }
-    console.log(cookieString);
+
     document.cookie = cookieString;
-    // document.cookie = "username=John Doe; expires=Thu, 18 Dec 2013 12:00:00 UTC; path=/";
 }
+
+declare global {
+    interface Window {
+        createCookie: typeof createCookie;
+    }
+}
+
+window.createCookie = createCookie;
+
+export {};
